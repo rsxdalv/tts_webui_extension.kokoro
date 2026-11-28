@@ -21,6 +21,11 @@ if TYPE_CHECKING:
 
 def extension__tts_generation_webui():
     ui()
+
+    from .openai_api_adapter import register
+
+    register()
+
     return {
         "package_name": "extension_kokoro",
         "name": "Kokoro",
