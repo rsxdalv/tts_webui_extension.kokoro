@@ -1,0 +1,440 @@
+{
+  "schema": 1,
+  "id": "kokoro-tts",
+  "title": "Kokoro TTS",
+  "state": {
+    "seed": 0,
+    "use_random_seed": true,
+    "text": "Kokoro is an open-weight TTS model with 82 million parameters. Despite its lightweight architecture, it delivers comparable quality to larger models while being significantly faster and more cost-efficient.",
+    "voice": "af_heart",
+    "speed": 1,
+    "model_name": "hexgrad/Kokoro-82M",
+    "use_gpu": true
+  },
+  "history": "kokoro-tts",
+  "data": {},
+  "calls": {
+    "ext": [
+      "generate"
+    ],
+    "host": [
+      "state.reset"
+    ],
+    "logic": []
+  },
+  "root": {
+    "type": "div",
+    "children": [
+      {
+        "type": "div",
+        "props": {
+          "className": "flex w-full justify-center gap-x-6 p-4"
+        },
+        "children": [
+          {
+            "type": "div",
+            "props": {
+              "className": "flex w-1/2 flex-col gap-4"
+            },
+            "children": [
+              {
+                "type": "div",
+                "props": {
+                  "className": "grid grid-cols-1 gap-4 md:grid-cols-2"
+                },
+                "children": [
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex flex-col gap-4"
+                    },
+                    "children": [
+                      {
+                        "type": "Card",
+                        "props": {
+                          "title": "Text Input",
+                          "description": "Enter the text you want to convert to speech using Kokoro TTS."
+                        },
+                        "children": [
+                          {
+                            "type": "TextArea",
+                            "props": {
+                              "bind": "text",
+                              "rows": 8,
+                              "placeholder": "Enter text to synthesize..."
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "Card",
+                        "props": {
+                          "title": "Voice Selection",
+                          "description": "Choose from available Kokoro voices."
+                        },
+                        "children": [
+                          {
+                            "type": "Select",
+                            "props": {
+                              "bind": "voice",
+                              "label": "Pre-defined Voice",
+                              "options": [
+                                {
+                                  "value": "af_heart",
+                                  "label": "🇺🇸 🚺 Heart ❤️"
+                                },
+                                {
+                                  "value": "af_bella",
+                                  "label": "🇺🇸 🚺 Bella 🔥"
+                                },
+                                {
+                                  "value": "af_nicole",
+                                  "label": "🇺🇸 🚺 Nicole 🎧"
+                                },
+                                {
+                                  "value": "af_aoede",
+                                  "label": "🇺🇸 🚺 Aoede"
+                                },
+                                {
+                                  "value": "af_kore",
+                                  "label": "🇺🇸 🚺 Kore"
+                                },
+                                {
+                                  "value": "af_sarah",
+                                  "label": "🇺🇸 🚺 Sarah"
+                                },
+                                {
+                                  "value": "af_nova",
+                                  "label": "🇺🇸 🚺 Nova"
+                                },
+                                {
+                                  "value": "af_sky",
+                                  "label": "🇺🇸 🚺 Sky"
+                                },
+                                {
+                                  "value": "af_alloy",
+                                  "label": "🇺🇸 🚺 Alloy"
+                                },
+                                {
+                                  "value": "af_jessica",
+                                  "label": "🇺🇸 🚺 Jessica"
+                                },
+                                {
+                                  "value": "af_river",
+                                  "label": "🇺🇸 🚺 River"
+                                },
+                                {
+                                  "value": "am_michael",
+                                  "label": "🇺🇸 🚹 Michael"
+                                },
+                                {
+                                  "value": "am_fenrir",
+                                  "label": "🇺🇸 🚹 Fenrir"
+                                },
+                                {
+                                  "value": "am_puck",
+                                  "label": "🇺🇸 🚹 Puck"
+                                },
+                                {
+                                  "value": "am_echo",
+                                  "label": "🇺🇸 🚹 Echo"
+                                },
+                                {
+                                  "value": "am_eric",
+                                  "label": "🇺🇸 🚹 Eric"
+                                },
+                                {
+                                  "value": "am_liam",
+                                  "label": "🇺🇸 🚹 Liam"
+                                },
+                                {
+                                  "value": "am_onyx",
+                                  "label": "🇺🇸 🚹 Onyx"
+                                },
+                                {
+                                  "value": "am_santa",
+                                  "label": "🇺🇸 🚹 Santa"
+                                },
+                                {
+                                  "value": "am_adam",
+                                  "label": "🇺🇸 🚹 Adam"
+                                },
+                                {
+                                  "value": "bf_emma",
+                                  "label": "🇬🇧 🚺 Emma"
+                                },
+                                {
+                                  "value": "bf_isabella",
+                                  "label": "🇬🇧 🚺 Isabella"
+                                },
+                                {
+                                  "value": "bf_alice",
+                                  "label": "🇬🇧 🚺 Alice"
+                                },
+                                {
+                                  "value": "bf_lily",
+                                  "label": "🇬🇧 🚺 Lily"
+                                },
+                                {
+                                  "value": "bm_george",
+                                  "label": "🇬🇧 🚹 George"
+                                },
+                                {
+                                  "value": "bm_fable",
+                                  "label": "🇬🇧 🚹 Fable"
+                                },
+                                {
+                                  "value": "bm_daniel",
+                                  "label": "🇬🇧 🚹 Daniel"
+                                },
+                                {
+                                  "value": "ef_dora",
+                                  "label": "🇪🇸 🚺 Dora"
+                                },
+                                {
+                                  "value": "em_alex",
+                                  "label": "🇪🇸 🚹 Alex"
+                                },
+                                {
+                                  "value": "em_santa",
+                                  "label": "🇪🇸 🚹 Santa"
+                                },
+                                {
+                                  "value": "ff_siwis",
+                                  "label": "🇫🇷 🚺 Siwis"
+                                },
+                                {
+                                  "value": "hf_alpha",
+                                  "label": "🇮🇳 🚺 Alpha"
+                                },
+                                {
+                                  "value": "hf_beta",
+                                  "label": "🇮🇳 🚺 Beta"
+                                },
+                                {
+                                  "value": "hm_omega",
+                                  "label": "🇮🇳 🚹 Omega"
+                                },
+                                {
+                                  "value": "hm_psi",
+                                  "label": "🇮🇳 🚹 Psi"
+                                },
+                                {
+                                  "value": "if_sara",
+                                  "label": "🇮🇹 🚺 Sara"
+                                },
+                                {
+                                  "value": "im_nicola",
+                                  "label": "🇮🇹 🚹 Nicola"
+                                },
+                                {
+                                  "value": "pf_dora",
+                                  "label": "🇧🇷 🚺 Dora"
+                                },
+                                {
+                                  "value": "pm_alex",
+                                  "label": "🇧🇷 🚹 Alex"
+                                },
+                                {
+                                  "value": "pm_santa",
+                                  "label": "🇧🇷 🚹 Santa"
+                                },
+                                {
+                                  "value": "jf_alpha",
+                                  "label": "🇯🇵 🚺 Alpha"
+                                },
+                                {
+                                  "value": "jf_gongitsune",
+                                  "label": "🇯🇵 🚺 Gongitsune"
+                                },
+                                {
+                                  "value": "jf_nezumi",
+                                  "label": "🇯🇵 🚺 Nezumi"
+                                },
+                                {
+                                  "value": "jf_tebukuro",
+                                  "label": "🇯🇵 🚺 Tebukuro"
+                                },
+                                {
+                                  "value": "jm_kumo",
+                                  "label": "🇯🇵 🚹 Kumo"
+                                },
+                                {
+                                  "value": "zf_xiaobei",
+                                  "label": "🇨🇳 🚺 Xiaobei"
+                                },
+                                {
+                                  "value": "zf_xiaoni",
+                                  "label": "🇨🇳 🚺 Xiaoni"
+                                },
+                                {
+                                  "value": "zf_xiaoxiao",
+                                  "label": "🇨🇳 🚺 Xiaoxiao"
+                                },
+                                {
+                                  "value": "zf_xiaoyi",
+                                  "label": "🇨🇳 🚺 Xiaoyi"
+                                },
+                                {
+                                  "value": "zm_yunjian",
+                                  "label": "🇨🇳 🚹 Yunjian"
+                                },
+                                {
+                                  "value": "zm_yunxi",
+                                  "label": "🇨🇳 🚹 Yunxi"
+                                },
+                                {
+                                  "value": "zm_yunxia",
+                                  "label": "🇨🇳 🚹 Yunxia"
+                                },
+                                {
+                                  "value": "zm_yunyang",
+                                  "label": "🇨🇳 🚹 Yunyang"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "type": "div",
+                            "props": {
+                              "className": "flex items-center gap-x-2"
+                            },
+                            "children": [
+                              {
+                                "type": "Separator",
+                                "props": {
+                                  "className": "flex-1"
+                                }
+                              },
+                              {
+                                "type": "small",
+                                "children": [
+                                  "or"
+                                ]
+                              },
+                              {
+                                "type": "Separator",
+                                "props": {
+                                  "className": "flex-1"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TextInput",
+                            "props": {
+                              "bind": "voice",
+                              "label": "Custom Voice",
+                              "placeholder": "Enter custom voice name"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex flex-col gap-4"
+                    },
+                    "children": [
+                      {
+                        "type": "Card",
+                        "props": {
+                          "title": "Speech Parameters",
+                          "description": "Adjust speech speed and other parameters."
+                        },
+                        "children": [
+                          {
+                            "type": "Slider",
+                            "props": {
+                              "bind": "speed",
+                              "label": "Speed",
+                              "min": 0.25,
+                              "max": 4,
+                              "step": 0.05,
+                              "decimals": 2
+                            }
+                          },
+                          {
+                            "type": "Toggle",
+                            "props": {
+                              "bind": "use_gpu",
+                              "label": "Use GPU",
+                              "info": "Enable GPU acceleration for faster generation."
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "Card",
+                        "props": {
+                          "title": "Seed Settings"
+                        },
+                        "children": [
+                          {
+                            "type": "SeedInput",
+                            "props": {
+                              "bind": "seed",
+                              "randomBind": "use_random_seed"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "Button",
+                        "props": {
+                          "variant": "secondary",
+                          "onClick": {
+                            "call": "host:state.reset"
+                          }
+                        },
+                        "children": [
+                          "Reset Parameters"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "div",
+            "props": {
+              "className": "flex w-1/2 flex-col gap-4"
+            },
+            "children": [
+              {
+                "type": "AudioOutput",
+                "props": {
+                  "label": "Kokoro TTS Output"
+                }
+              },
+              {
+                "type": "HyperParameters"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "div",
+        "props": {
+          "className": "w-full px-4 pb-4"
+        },
+        "children": [
+          {
+            "type": "History",
+            "props": {
+              "filter": [
+                "sendToKokoro"
+              ],
+              "labelKey": "text"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
