@@ -14,7 +14,8 @@ Output directory:
     voices/<name>.safetensors one tensor, key "voice" (one file per voice so a
                               loader fetches only the voice it needs)
     config.json               copied unchanged
-    README.md, LICENSE        Apache-2.0 (scripts/LICENSE-APACHE-2.0.txt), link to the original
+    README.md, LICENSE        model card (states the files are modified) and Apache-2.0 text
+    ORIGINAL_README.md        the original model card, unchanged
 
 Modules in the original checkpoint are stored with their original keys *verbatim*,
 including any ``module.`` (DataParallel) prefix; nothing is stripped or renamed, so
@@ -56,27 +57,46 @@ tags:
 
 # {name}
 
-[safetensors](https://github.com/huggingface/safetensors) conversion of
-[{source}](https://huggingface.co/{source}) (Kokoro-82M by hexgrad), released under the
-[Apache-2.0 licence](LICENSE), same as the original. All credit for the model goes to the
-original author; only the file format differs. Weights are bit-identical to the original
-checkpoint (checked tensor by tensor, byte for byte, at conversion time).
+**This is a modified redistribution of [{source}](https://huggingface.co/{source}), the
+Kokoro-82M text-to-speech model by [hexgrad](https://huggingface.co/hexgrad).** All credit for
+the model, the voices and their training belongs to the original author. The original model
+card and its notices are kept unchanged in [ORIGINAL_README.md](ORIGINAL_README.md).
 
-## Why
+Licence: [Apache License 2.0](LICENSE), the same as the original.
 
-The original `.pth` / `.pt` files are Python pickles. safetensors files cannot execute code
-on load and can be read lazily.
+## What was modified
 
-## Files
+Only the file format changed. The weights were **not retrained, fine-tuned, quantised or
+otherwise altered**: every tensor was read from the original files and written to safetensors,
+then re-read and compared with the original byte for byte (dtype, shape and raw data) at
+conversion time.
+
+* The original `{pth_files}` is a Python pickle holding one state dict per module (`bert`,
+  `bert_encoder`, `predictor`, `text_encoder`, `decoder`). Those module dicts were flattened
+  into a single safetensors file, each key prefixed with its module name.
+* Each original `voices/<name>.pt` (a pickled tensor) became `voices/<name>.safetensors`.
+* `config.json` is an unchanged copy.
+* `ORIGINAL_README.md` is the original model card, unchanged.
+* `README.md` (this file) and `LICENSE` were added.
+
+Why: pickle files can execute code when loaded; safetensors files cannot, and can be read lazily.
+
+## Files and layout
 
 | file | content |
 | --- | --- |
-| `{model_files}` | every module state dict of `{pth_files}`, flattened to `<module>.<original key>`; keys are kept verbatim (including the `module.` prefix the original has) |
-| `voices/<name>.safetensors` | the matching `voices/<name>.pt` from the original repo, tensor key `voice` |
-| `config.json` | unchanged copy of the original config |
+| `{model_files}` | all module state dicts of `{pth_files}`; key = `<module>.<original key>` |
+| `voices/<name>.safetensors` | the matching original `voices/<name>.pt`; a single tensor under the key `voice` |
+| `config.json` | the original config |
 
-The layout (module names, ordered key lists) is stored in the safetensors metadata under
-`kokoro_layout`. Rebuilding the original nested dict:
+Keys are stored **verbatim**, including the `module.` prefix (from `DataParallel`) that the
+original checkpoint carries, e.g. `bert.module.embeddings.word_embeddings.weight`. Module names
+contain no dot, so the first dot separates module from key. The exact layout (module names,
+ordered key lists, whether the keys carry `module.`) is stored as JSON in the safetensors
+metadata under `kokoro_layout`, together with the source repo, file and SHA-256.
+
+Rebuilding the original nested dict (the `kokoro` package then handles `module.` itself, as it
+does for the original file):
 
 ```python
 import json
@@ -91,10 +111,15 @@ with safe_open("{first_model}", framework="pt") as f:
 # state_dicts == torch.load("{first_pth}", weights_only=True)
 ```
 
-Used by the [TTS WebUI Kokoro extension](https://github.com/rsxdalv/tts_webui_extension.kokoro),
-which prefers these files and falls back to the original ones.
+A voice: `safetensors.torch.load_file("voices/af_heart.safetensors")["voice"]`.
 
-Original: https://huggingface.co/{source}
+## Use
+
+The [TTS WebUI Kokoro extension](https://github.com/rsxdalv/tts_webui_extension.kokoro) prefers
+these files and falls back to the original ones. Conversion script:
+`scripts/convert_to_safetensors.py` in that repository.
+
+Original: https://huggingface.co/{source} (code: https://github.com/hexgrad/kokoro)
 """
 
 
@@ -143,7 +168,7 @@ def resolve_source(source: str, workdir: Path, revision: str | None) -> Path:
             source,
             revision=revision,
             local_dir=workdir,
-            allow_patterns=["config.json", "*.pth", "voices/*.pt"],
+            allow_patterns=["config.json", "README.md", "*.pth", "voices/*.pt"],
         )
     )
 
@@ -253,6 +278,9 @@ def write_repo_files(src: Path, out: Path, source: str, models: list[Path], targ
         raise AssertionError("config.json copy differs")
     # the original repo carries no LICENSE file, only the licence in its README metadata
     shutil.copyfile(Path(__file__).with_name("LICENSE-APACHE-2.0.txt"), out / "LICENSE")
+    # keep the original author's model card (licence notice, data attributions, acknowledgements)
+    if (src / "README.md").is_file():
+        shutil.copyfile(src / "README.md", out / "ORIGINAL_README.md")
     name = target_repo.split("/")[-1] if target_repo else f"{source.split('/')[-1]}-safetensors"
     (out / "README.md").write_text(
         README_TEMPLATE.format(
@@ -277,7 +305,7 @@ def upload(out: Path, repo_id: str) -> None:
     from huggingface_hub import HfApi
 
     api = HfApi(token=token)
-    api.create_repo(repo_id, repo_type="model", exist_ok=True)
+    api.create_repo(repo_id, repo_type="model", private=False, exist_ok=True)
     api.upload_folder(
         folder_path=str(out),
         repo_id=repo_id,
