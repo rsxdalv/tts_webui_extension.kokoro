@@ -6,6 +6,7 @@ import numpy as np
 
 from .CHOICES import CHOICES
 from .download_unidic import download_ui
+from .safetensors_loading import load_kmodel, prefetch_voices
 from tts_webui.decorators import *
 from tts_webui.extensions_loader.decorator_extensions import (
     decorator_extension_inner,
@@ -49,14 +50,11 @@ _models = {}
 @manage_model_state("kokoro")
 def get_model(model_name="hexgrad/Kokoro-82M", use_gpu=False) -> "KModel":
     """Lazily load the model only when needed"""
-    from kokoro import KModel
-
     gpu_key = bool(use_gpu and torch.cuda.is_available())
     if gpu_key not in _models:
         _models[gpu_key] = (
-            KModel(
-                repo_id=model_name,
-            )
+            # prefers the safetensors conversion, falls back to the original .pth
+            load_kmodel(model_name)
             .to("cuda" if gpu_key else "cpu")
             .eval()
         )
@@ -120,6 +118,8 @@ def get_voice(voice_name) -> torch.FloatTensor:
     """Lazily load a voice only when needed"""
     if voice_name not in _loaded_voices:
         pipeline = get_pipeline(voice_name[0])
+        # prefers voices/<name>.safetensors, falls back to the original voices/<name>.pt
+        prefetch_voices(pipeline, voice_name)
         _loaded_voices[voice_name] = pipeline.load_voice(voice_name)
         # load_single_voice
     return _loaded_voices[voice_name]

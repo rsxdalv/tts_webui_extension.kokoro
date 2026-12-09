@@ -18,3 +18,10 @@ ENV/
 .idea/
 *.swp
 *.swo
+
+# conversion output / downloaded weights
+kokoro-safetensors/
+.kokoro-safetensors-source/
+*.safetensors
+*.pth
+*.pt

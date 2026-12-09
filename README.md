@@ -2,6 +2,19 @@
 
 This is an extension adapter for the Kokoro TTS model. It allows you to use the Kokoro TTS model in the TTS WebUI.
 
+## Weights: safetensors first
+
+The extension prefers the safetensors conversion of the original weights in
+[`rsxdalv/Kokoro-82M-safetensors`](https://huggingface.co/rsxdalv/Kokoro-82M-safetensors)
+(model and per-voice files; constant `SAFETENSORS_REPO` in
+`tts_webui_extension/kokoro/safetensors_loading.py`) and falls back to the original
+`hexgrad/Kokoro-82M` `kokoro-v1_0.pth` / `voices/*.pt` when that repo is missing or
+unreachable. Files already in the Hugging Face cache keep working offline.
+
+To (re)create the conversion: `python scripts/convert_to_safetensors.py hexgrad/Kokoro-82M --out kokoro-safetensors`,
+add `--upload <hf_repo_id>` (with `HF_TOKEN` set) to publish it. The script verifies every
+tensor bit for bit against the original before writing the upload folder.
+
 Originally from https://github.com/hexgrad/kokoro/tree/main/demo license:
 
                                  Apache License
