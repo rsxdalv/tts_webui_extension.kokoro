@@ -1,6 +1,33 @@
 import gradio as gr
 
 
+def unidic_installed() -> bool:
+    """True if the unidic package and its dictionary files are present."""
+    import importlib.util
+    import os
+
+    if importlib.util.find_spec("unidic") is None:
+        return False
+    try:
+        import unidic
+
+        return os.path.isdir(unidic.DICDIR) and os.path.exists(
+            os.path.join(unidic.DICDIR, "mecabrc")
+        )
+    except Exception:
+        return False
+
+
+def ensure_unidic():
+    """Download UniDic on first Japanese use; no-op once present."""
+    if unidic_installed():
+        return
+    print("[kokoro] UniDic dictionary missing, downloading for Japanese...")
+    result = download_unidic()
+    if not unidic_installed():
+        raise RuntimeError(f"UniDic is required for Japanese. {result}")
+
+
 def download_unidic():
     """Download unidic dictionary for Japanese language support"""
     try:

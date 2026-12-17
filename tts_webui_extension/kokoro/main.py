@@ -5,7 +5,7 @@ import torch
 import numpy as np
 
 from .CHOICES import CHOICES
-from .download_unidic import download_ui
+from .download_unidic import download_ui, ensure_unidic
 from .safetensors_loading import load_kmodel, prefetch_voices
 from tts_webui.decorators import *
 from tts_webui.extensions_loader.decorator_extensions import (
@@ -97,9 +97,44 @@ LANG_CODES = dict(
 )
 
 
+def resolve_voice(voice) -> str:
+    """
+    Map a display label (e.g. "🇺🇸 🚺 Heart ❤️") to its voice id ("af_heart").
+
+    Ids, formulas and custom values pass through unchanged, so custom voices
+    keep working. Without this, a label reaching the engine fails on voice[0]
+    (the flag emoji is not a language code).
+    """
+    if not isinstance(voice, str):
+        return voice
+    stripped = voice.strip()
+    if stripped in CHOICES:
+        return CHOICES[stripped]
+    folded = stripped.casefold()
+    for label, voice_id in CHOICES.items():
+        if label.casefold() == folded:
+            return voice_id
+    return stripped
+
+
+def resolve_voice_formula(voice: str) -> str:
+    """resolve_voice for each term of a 'voice * weight + ...' formula."""
+    if "+" not in voice and "*" not in voice:
+        return resolve_voice(voice)
+    terms = []
+    for term in voice.split("+"):
+        name, star, weight = term.partition("*")
+        terms.append(resolve_voice(name) + (f" * {weight.strip()}" if star else ""))
+    return " + ".join(terms)
+
+
 def get_pipeline(lang_code) -> "KPipeline":
     """Lazily create a pipeline only when needed"""
     from kokoro import KPipeline
+
+    if lang_code == "j":
+        # Japanese needs the UniDic dictionary; fetch it on first use.
+        ensure_unidic()
 
     if lang_code not in _pipelines:
         _pipelines[lang_code] = KPipeline(lang_code=lang_code, model=False)
@@ -142,7 +177,7 @@ def get_voice_from_formula(formula: str, normalize=True) -> torch.FloatTensor:
         try:
             for term in formula.split("+"):
                 voice_name, weight_str = term.strip().split("*", 1)
-                voice_name = voice_name.strip()
+                voice_name = resolve_voice(voice_name)
                 weight = float(weight_str.strip())
 
                 if not voice_name or voice_name[0] not in LANG_CODES:
@@ -184,6 +219,7 @@ def tts(
 ):
     CUDA_AVAILABLE = torch.cuda.is_available()
     use_gpu = use_gpu and CUDA_AVAILABLE
+    voice = resolve_voice_formula(voice)
 
     progress(0, desc="Loading voices...")
     pipeline = get_pipeline(voice[0])
@@ -239,6 +275,7 @@ def tts_decorated(*args, **kwargs):
 
 def tokenize_first(text, voice="af_heart"):
     """Get tokens for the text using the specified voice"""
+    voice = resolve_voice(voice)
     pipeline = get_pipeline(voice[0])
     for _, ps, _ in pipeline(text, voice):
         return ps
@@ -268,7 +305,7 @@ def ui():
                 
     [Installation instructions](https://github.com/espeak-ng/espeak-ng/blob/master/docs/guide.md#installation)
 
-    For Japanese, use download
+    Japanese needs the UniDic dictionary; it is downloaded automatically on first use (or use the button below).
     """
     )
 
