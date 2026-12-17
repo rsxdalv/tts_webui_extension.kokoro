@@ -13,6 +13,9 @@ classifiers = [
 ]
 dependencies = [
     "kokoro",
+    "misaki[en]",
+    "misaki[ja]",
+    "misaki[zh]",
     "torch",
     "safetensors",
     "gradio",
